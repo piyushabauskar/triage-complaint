@@ -1,0 +1,24 @@
+cat > cluster.yaml <<EOF
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: $CLUSTER
+  region: ap-southeast-2
+  version: "1.34"
+vpc:
+  subnets:
+    public:
+      ap-southeast-2a: { id: $SUBNET_A }
+      ap-southeast-2b: { id: $SUBNET_B }
+managedNodeGroups:
+  - name: triage-nodes
+    instanceType: t3.micro
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 3
+    volumeSize: 20
+EOF
+cat cluster.yaml
+
+nohup eksctl create cluster -f cluster.yaml > eks-create.log 2>&1 &
+sleep 20; tail -5 eks-create.log

@@ -118,3 +118,17 @@ aws ec2 describe-instances --instance-ids $INSTANCE_ID \
 
 PUBLIC_IP=$(aws ec2 describe-instances --instance-ids $INSTANCE_ID \
  --query 'Reservations[0].Instances[0].PublicIpAddress' --output text); save PUBLIC_IP
+
+Connect with PuTTY and check the role
+Open PuTTY.
+Session: Host Name ec2-user@<PUBLIC_IP> (run echo $PUBLIC_IP in Git Bash), port 22.
+Connection > SSH > Auth > Credentials: Private key file = triage-key.ppk from your keys folder (in Windows: C:\Users\<you>\keys\triage-key.ppk).
+Back to Session, Saved Sessions name triage-workstation, click Save, then Open. Accept the host key.
+To paste into PuTTY: right click.
+
+aws configure set region ap-southeast-2
+
+aws sts get-caller-identity
+
+TOKEN=$(curl -s -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 60")
+curl -s -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/iam/security-credentials/; echo
